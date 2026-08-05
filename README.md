@@ -1,67 +1,63 @@
-<!-- ═══════════════════════ BANNER ═══════════════════════ -->
-<div align="center">
+# Ravindra Kupatkar
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0F2027,40:203A43,100:2C5364&height=210&section=header&text=Ravindra%20Kupatkar&fontSize=54&fontColor=ffffff&animation=fadeIn&fontAlignY=34&desc=Agentic%20AI%20Engineer%20·%20LLM%20Systems%20·%20AI%20Security&descAlignY=55&descSize=17" width="100%" />
+**Agentic AI Engineer** · Multi-agent LLM systems · Agent evaluation · AI red-teaming
+Kuala Lumpur, Malaysia · UTC+8
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=21&duration=2800&pause=700&color=22D3EE&center=true&vCenter=true&width=720&lines=Multi-agent+systems+running+in+production+banking;LangGraph+·+Azure+OpenAI+·+RAG+·+Agent+Evaluation;Red-teaming+AI+applications+with+agent+swarms;If+it+can't+be+evaluated%2C+it+doesn't+ship" alt="typing" />
+[LinkedIn](https://www.linkedin.com/in/ravindragk/) · [Portfolio](https://ravindra-portfolio-v1.vercel.app/) · [ravindra.kupatkar@gmail.com](mailto:ravindra.kupatkar@gmail.com)
 
-<br/><br/>
+> I build multi-agent systems for regulated environments and own the part most teams skip:
+> **proving the agent behaves before it ships.**
 
-<a href="https://www.linkedin.com/in/ravindragk/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
-<a href="https://ravindra-portfolio-v1.vercel.app/"><img src="https://img.shields.io/badge/Portfolio-000000?style=for-the-badge&logo=vercel&logoColor=white" /></a>
-<a href="mailto:ravindra.kupatkar@gmail.com"><img src="https://img.shields.io/badge/Email-EA4335?style=for-the-badge&logo=gmail&logoColor=white" /></a>
-<img src="https://img.shields.io/badge/Kuala_Lumpur-UTC+8-2C5364?style=for-the-badge" />
-<img src="https://komarev.com/ghpvc/?username=RavindraKupatkar&style=for-the-badge&color=22D3EE&label=VIEWS" />
+---
 
-</div>
+### Contents
 
-<br/>
+[Currently](#currently) · [Track record](#track-record) · [How I build agentic systems](#how-i-build-agentic-systems) · [Attack surface of an agent](#attack-surface-of-an-agent) · [Retrieval architecture](#retrieval-architecture) · [How a change earns its way to production](#how-a-change-earns-its-way-to-production) · [Domains](#domains) · [Stack](#stack) · [Timeline](#timeline) · [Learning now](#learning-now) · [Certifications](#certifications) · [Open to](#open-to)
 
-<!-- ═══════════════════════ SNAPSHOT ═══════════════════════ -->
-<table>
-<tr>
-<td width="56%" valign="top">
+---
 
-### 🧭 &nbsp;Where I am
+## Currently
 
-**Agentic AI Engineer** — RHB Banking Group, Digital Division
-<sub>Kuala Lumpur, Malaysia · via Accord Innovations</sub>
+**Agentic AI Engineer** — RHB Banking Group, Digital Division *(via Accord Innovations)*
 
-I build multi-agent LLM systems for regulated environments, and I own
-the part most teams skip: **proving the agent behaves before it ships.**
+Building agentic AI on **Azure OpenAI** and **Azure AI Foundry** inside a regulated
+banking environment. I own evaluation strategy for the division's LLM applications:
+which metrics matter, what the test frameworks look like, and what has to pass before
+anything ships.
 
-Three years before this at **Tata Consultancy Services**, delivering
-production GenAI across banking, pharmaceutical, and automotive
-clients — first architecture sketch through production handover.
+Three years before this at **Tata Consultancy Services**, delivering production GenAI
+for banking, pharmaceutical, and automotive clients — first architecture sketch through
+production handover.
 
-Off-hours I point agent swarms at AI applications to find out what
-breaks: CVE identification, CVSS scoring, MITRE ATT&CK threat models.
+Off-hours I point agent swarms at AI applications to find out what breaks: CVE
+identification, CVSS scoring, threat models mapped to MITRE ATT&CK.
 
-</td>
-<td width="44%" valign="top">
+> [!NOTE]
+> Most of my production work is client-side and closed-source. What's public here is
+> the research and tooling side. The architecture diagrams below are how I actually
+> build these systems — that's the part worth reading.
 
-### ⚡ &nbsp;Track record
+---
+
+## Track record
 
 | | |
 |:--|:--|
-| 🏭 | **3.5+ yrs** production GenAI |
-| 🏦 | **3 regulated domains** shipped |
-| 📉 | **7s → 3s** agent latency cut |
-| 🎯 | **90%+** classification accuracy |
-| 📊 | **100k+** records/month pipelines |
-| 🔍 | **40%** better retrieval accuracy |
-| 🛡️ | **Zero** PII/PHI exposure incidents |
+| **3.5+ years** | production Generative AI |
+| **3 regulated domains** | banking · pharmaceutical · automotive |
+| **7s → 3s** | agent response latency, by moving agent memory to Redis |
+| **90%+** | classification accuracy across 30+ issue domains |
+| **100k+** | records processed per month in production pipelines |
+| **60% / 35%** | legal review time cut / extraction accuracy gained |
+| **40%** | retrieval accuracy over the keyword search it replaced |
+| **Zero** | PII/PHI exposure incidents across regulated deployments |
 
-</td>
-</tr>
-</table>
+---
 
-<br/>
+## How I build agentic systems
 
-<!-- ═══════════════════════ PIPELINE ═══════════════════════ -->
-### 🧱 &nbsp;How I build agentic systems
-
-<div align="center">
+Every stage is a separate node with its own contract. Nothing reaches the user
+without passing a compliance gate, and every hop is traceable after the fact.
 
 ```mermaid
 flowchart LR
@@ -74,30 +70,88 @@ flowchart LR
     F -->|fail| H[Redact / Retry]
     H --> E
 
-    D -.retrieve.-> V[(Vector Store<br/>pgvector · FAISS)]
+    D -.retrieve.-> V[(Vector Store)]
     E -.state.-> R[(Redis<br/>Agent Memory)]
-    F -.trace.-> O[(OpenTelemetry<br/>→ Langfuse)]
+    F -.trace.-> O[(OpenTelemetry<br/>Langfuse)]
 
-    classDef stage fill:#203A43,stroke:#22D3EE,stroke-width:2px,color:#fff
-    classDef gate fill:#7C3AED,stroke:#C4B5FD,stroke-width:2px,color:#fff
-    classDef store fill:#0F2027,stroke:#64748B,stroke-width:1px,color:#94A3B8
-    classDef io fill:#22D3EE,stroke:#0891B2,color:#0F2027
+    classDef stage fill:#1e3a5f,stroke:#22d3ee,stroke-width:2px,color:#fff
+    classDef gate fill:#5b21b6,stroke:#c4b5fd,stroke-width:2px,color:#fff
+    classDef store fill:#0f172a,stroke:#64748b,color:#94a3b8
+    classDef io fill:#22d3ee,stroke:#0891b2,color:#0f172a
     class B,C,D,E,H stage
     class F gate
     class V,R,O store
     class A,G io
 ```
 
-<sub>Every stage auditable · guardrails before release · evaluation gates on every deploy</sub>
-
-</div>
+<details>
+<summary><b>Why it's shaped this way</b></summary>
 
 <br/>
 
-<!-- ═══════════════════════ SAFETY ═══════════════════════ -->
-### 🛡️ &nbsp;Defense-in-depth, because banking
+**Separate nodes, not one mega-prompt.** A single prompt doing intent detection,
+retrieval, generation and safety checking is untestable — when it fails you cannot say
+which part failed. Discrete stages mean each one gets its own eval set.
 
-<div align="center">
+**The compliance gate is terminal, not advisory.** It sits between generation and the
+user, and it can reject. Systems where the safety check is a suggestion the model may
+ignore are not safe systems.
+
+**Agent memory in Redis, not the document store.** State reads happen on every turn.
+Putting them in MongoDB alongside documents cost ~7s per query; moving to Redis took it
+to ~3s. Different access patterns want different stores.
+
+**Trace everything.** In a regulated domain, "the model decided" is not an answer.
+OpenTelemetry spans across every node mean any response can be reconstructed months later.
+
+</details>
+
+---
+
+## Attack surface of an agent
+
+Agentic systems fail in ways classic appsec doesn't cover. This is the map I threat-model
+against, mapped to MITRE ATT&CK where techniques align.
+
+```mermaid
+flowchart TD
+    U([Untrusted Input]) --> PI[Prompt Injection]
+    PI --> A[Agent Reasoning Loop]
+
+    A --> T1[Tool Invocation]
+    A --> M[(Agent Memory)]
+    A --> S[(Secrets / Creds)]
+
+    T1 --> TA[Tool Abuse<br/>unintended calls]
+    M --> MP[Memory Poisoning<br/>persisted injection]
+    S --> CT[Credential Theft<br/>through agent chain]
+    TA --> LM[Lateral Movement<br/>agent to agent]
+
+    TA --> D{{Zero-Trust Controls}}
+    MP --> D
+    CT --> D
+    LM --> D
+
+    D --> C1[Least-privilege<br/>tool scoping]
+    D --> C2[Sandboxed<br/>execution]
+    D --> C3[TEE key custody<br/>SGX · Nitro Enclaves]
+    D --> C4[Output<br/>validation]
+
+    classDef threat fill:#7f1d1d,stroke:#f87171,stroke-width:2px,color:#fff
+    classDef core fill:#1e3a5f,stroke:#22d3ee,stroke-width:2px,color:#fff
+    classDef ctrl fill:#065f46,stroke:#34d399,stroke-width:2px,color:#fff
+    classDef gate fill:#5b21b6,stroke:#c4b5fd,stroke-width:2px,color:#fff
+    class PI,TA,MP,CT,LM threat
+    class A,T1,M,S core
+    class C1,C2,C3,C4 ctrl
+    class D gate
+    class U threat
+```
+
+<details>
+<summary><b>The defense-in-depth stack I ship with</b></summary>
+
+<br/>
 
 ```mermaid
 flowchart TD
@@ -107,239 +161,296 @@ flowchart TD
     M --> L[LLM Inference]
     L --> P3[Policy-based<br/>Validation]
     P3 --> P4[Response-level<br/>Compliance Check]
-    P4 --> U{{Controlled<br/>Unmask}}
+    P4 --> U{{Controlled Unmask}}
     U --> OUT([Safe Response])
 
-    classDef guard fill:#7C3AED,stroke:#C4B5FD,stroke-width:2px,color:#fff
-    classDef core fill:#203A43,stroke:#22D3EE,stroke-width:2px,color:#fff
-    classDef term fill:#22D3EE,stroke:#0891B2,color:#0F2027
+    classDef guard fill:#5b21b6,stroke:#c4b5fd,stroke-width:2px,color:#fff
+    classDef core fill:#1e3a5f,stroke:#22d3ee,stroke-width:2px,color:#fff
+    classDef term fill:#22d3ee,stroke:#0891b2,color:#0f172a
     class P1,P2,P3,P4,U guard
     class L,M core
     class I,OUT term
 ```
 
-<sub>Nothing reaches the model unmasked · nothing reaches the user unverified</sub>
+Nothing reaches the model unmasked. Nothing reaches the user unverified. Unmasking
+happens **after** compliance verification, not before — which is the difference between
+a redaction layer and a redaction theatre.
 
-</div>
+I've run this two ways: Microsoft Presidio for deterministic detection, then later a
+fine-tuned Qwen2.5-14B SLM that removed the external dependency without loosening the
+policy checks.
+
+</details>
+
+---
+
+## Retrieval architecture
+
+RAG is easy to demo and hard to make accurate. Most of the work is upstream of the model.
+
+```mermaid
+flowchart LR
+    D([Documents]) --> CH[Chunking<br/>semantic + overlap]
+    CH --> EM[Embedding<br/>pipeline]
+    EM --> VS[(Vector Store<br/>pgvector · FAISS · Pinecone)]
+
+    Q([Query]) --> QR[Query<br/>rewriting]
+    QR --> HY[Hybrid Search<br/>dense + keyword]
+    VS --> HY
+    HY --> RR[Rerank]
+    RR --> CX[Context<br/>assembly]
+    CX --> G[Generation]
+    G --> AN([Grounded Answer])
+
+    CX -.budget.-> LC[Long-context<br/>optimization]
+    G -.cache.-> SC[(Semantic<br/>Cache)]
+
+    classDef ing fill:#1e3a5f,stroke:#22d3ee,stroke-width:2px,color:#fff
+    classDef ret fill:#0f766e,stroke:#5eead4,stroke-width:2px,color:#fff
+    classDef store fill:#0f172a,stroke:#64748b,color:#94a3b8
+    classDef io fill:#22d3ee,stroke:#0891b2,color:#0f172a
+    class CH,EM,CX,G,LC ing
+    class QR,HY,RR ret
+    class VS,SC store
+    class D,Q,AN io
+```
+
+<details>
+<summary><b>Where retrieval accuracy actually comes from</b></summary>
 
 <br/>
 
-<!-- ═══════════════════════ DOMAINS ═══════════════════════ -->
-### 🌐 &nbsp;Domains I've shipped into
+| Lever | Impact | Note |
+|:--|:--|:--|
+| Chunking strategy | High | Semantic boundaries beat fixed windows almost always |
+| Query rewriting | High | Users don't phrase queries like documents are written |
+| Hybrid search | High | Dense alone misses exact identifiers, codes, product names |
+| Reranking | Medium-high | Cheap accuracy win, most teams skip it |
+| Bigger model | Low | Rarely the bottleneck when retrieval is the problem |
+
+The 40% contextual accuracy gain on a bank product search pipeline came from the top
+three rows, not from changing models.
+
+</details>
+
+---
+
+## How a change earns its way to production
+
+This is the part I own now, and the part most teams treat as optional.
+
+```mermaid
+flowchart LR
+    C([Prompt / Agent<br/>Change]) --> DS[Eval Dataset<br/>golden + adversarial]
+    DS --> R1[Ragas<br/>faithfulness · relevance]
+    DS --> R2[DeepEval<br/>assertions]
+    DS --> R3[Promptfoo<br/>matrix comparison]
+    DS --> R4[LLM-as-Judge]
+
+    R1 --> AG{Quality<br/>Gates}
+    R2 --> AG
+    R3 --> AG
+    R4 --> AG
+
+    AG -->|regression| RJ[Reject<br/>+ diff report]
+    AG -->|pass| HR[Human Review<br/>edge cases]
+    HR --> SH([Ship])
+    SH --> PR[Production<br/>Traces]
+    PR -.feed back.-> DS
+
+    classDef ev fill:#1e3a5f,stroke:#22d3ee,stroke-width:2px,color:#fff
+    classDef gate fill:#5b21b6,stroke:#c4b5fd,stroke-width:2px,color:#fff
+    classDef bad fill:#7f1d1d,stroke:#f87171,color:#fff
+    classDef io fill:#22d3ee,stroke:#0891b2,color:#0f172a
+    class DS,R1,R2,R3,R4,HR,PR ev
+    class AG gate
+    class RJ bad
+    class C,SH io
+```
+
+> [!IMPORTANT]
+> The loop back from production traces to the eval dataset is the whole point. An eval
+> set that never grows stops catching anything after the second month.
+
+---
+
+## Domains
 
 <table>
-<tr>
-<td width="33%" valign="top" align="center">
+<tr><td width="33%" valign="top">
 
-**🏦 Banking**
+**Banking**
 
 Contract extraction · risk detection · intelligent product search · RAG over financial documents · agent evaluation strategy
 
-<sub>`regulated environment`</sub>
+`regulated environment`
 
-</td>
-<td width="33%" valign="top" align="center">
+</td><td width="33%" valign="top">
 
-**💊 Pharmaceutical**
+**Pharmaceutical**
 
 Pharmacy-safe dialogue orchestration · PHI redaction · hallucination constraints · compliance gating
 
-<sub>`zero-tolerance domain`</sub>
+`zero-tolerance domain`
 
-</td>
-<td width="33%" valign="top" align="center">
+</td><td width="33%" valign="top">
 
-**🚗 Automotive**
+**Automotive**
 
 Regulatory-grade narrative classification · 30+ issue domains · 100k+ records
 
-<sub>`NHTSA compliance`</sub>
+`NHTSA compliance`
 
-</td>
-</tr>
+</td></tr>
 </table>
 
-<br/>
+---
 
-<!-- ═══════════════════════ STACK ═══════════════════════ -->
-### 🛠️ &nbsp;Stack
-
-<details open>
-<summary><b>🤖 &nbsp;LLMs, Agents & Orchestration</b></summary>
-<br/>
-
-![Azure OpenAI](https://img.shields.io/badge/Azure_OpenAI-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)
-![Azure AI Foundry](https://img.shields.io/badge/AI_Foundry-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)
-![Claude](https://img.shields.io/badge/Claude-D97757?style=for-the-badge&logo=anthropic&logoColor=white)
-![OpenAI](https://img.shields.io/badge/GPT--4-412991?style=for-the-badge&logo=openai&logoColor=white)
-![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
-![Llama](https://img.shields.io/badge/Llama-0866FF?style=for-the-badge&logo=meta&logoColor=white)
-<br/>
-![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=for-the-badge&logo=langgraph&logoColor=white)
-![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)
-![CrewAI](https://img.shields.io/badge/CrewAI-FF5A5F?style=for-the-badge)
-![AutoGen](https://img.shields.io/badge/AutoGen-2F6FED?style=for-the-badge)
-![Agent Lightning](https://img.shields.io/badge/Agent_Lightning-FFB900?style=for-the-badge&logo=microsoft&logoColor=white)
-![DSPy](https://img.shields.io/badge/DSPy-0B5FFF?style=for-the-badge)
-<br/>
-![MCP](https://img.shields.io/badge/MCP-000000?style=for-the-badge&logo=modelcontextprotocol&logoColor=white)
-![A2A](https://img.shields.io/badge/A2A_Protocol-4B5563?style=for-the-badge)
-![n8n](https://img.shields.io/badge/n8n-EA4B71?style=for-the-badge&logo=n8n&logoColor=white)
-![Tool Calling](https://img.shields.io/badge/Tool_·_Function_Calling-334155?style=for-the-badge)
-![Agent Memory](https://img.shields.io/badge/Agent_Memory-334155?style=for-the-badge)
-![Context Eng](https://img.shields.io/badge/Context_Engineering-334155?style=for-the-badge)
-
-</details>
+## Stack
 
 <details open>
-<summary><b>📏 &nbsp;Evaluation, Observability & Safety</b></summary>
-<br/>
-
-![Ragas](https://img.shields.io/badge/Ragas-6F42C1?style=for-the-badge)
-![DeepEval](https://img.shields.io/badge/DeepEval-8A2BE2?style=for-the-badge)
-![Promptfoo](https://img.shields.io/badge/Promptfoo-FF6B35?style=for-the-badge)
-![LangSmith](https://img.shields.io/badge/LangSmith-1C3C3C?style=for-the-badge&logo=langchain&logoColor=white)
-![LLM-as-Judge](https://img.shields.io/badge/LLM--as--Judge-6F42C1?style=for-the-badge)
-<br/>
-![Langfuse](https://img.shields.io/badge/Langfuse-0A0A0A?style=for-the-badge)
-![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-425CC7?style=for-the-badge&logo=opentelemetry&logoColor=white)
-![Grafana](https://img.shields.io/badge/Grafana-F46800?style=for-the-badge&logo=grafana&logoColor=white)
-![Presidio](https://img.shields.io/badge/Presidio-0078D4?style=for-the-badge&logo=microsoft&logoColor=white)
-![Guardrails](https://img.shields.io/badge/Guardrails-16A34A?style=for-the-badge)
-![RLHF](https://img.shields.io/badge/RLHF-DB2777?style=for-the-badge)
-
-</details>
-
-<details open>
-<summary><b>🔬 &nbsp;Serving, Fine-Tuning & Retrieval</b></summary>
-<br/>
-
-![vLLM](https://img.shields.io/badge/vLLM-FDBA74?style=for-the-badge)
-![Ollama](https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white)
-![LiteLLM](https://img.shields.io/badge/LiteLLM-4B5563?style=for-the-badge)
-![PEFT](https://img.shields.io/badge/PEFT_·_LoRA-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![HuggingFace](https://img.shields.io/badge/HuggingFace-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-<br/>
-![RAG](https://img.shields.io/badge/RAG-0F766E?style=for-the-badge)
-![pgvector](https://img.shields.io/badge/pgvector-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![FAISS](https://img.shields.io/badge/FAISS-0467DF?style=for-the-badge&logo=meta&logoColor=white)
-![Pinecone](https://img.shields.io/badge/Pinecone-000000?style=for-the-badge)
-![ChromaDB](https://img.shields.io/badge/ChromaDB-FF6B6B?style=for-the-badge)
-![Neo4j](https://img.shields.io/badge/Neo4j-4581C3?style=for-the-badge&logo=neo4j&logoColor=white)
-
-</details>
-
-<details open>
-<summary><b>☁️ &nbsp;Cloud, Data & Engineering</b></summary>
-<br/>
-
-![Azure](https://img.shields.io/badge/Azure-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-FF9900?style=for-the-badge&logo=amazonwebservices&logoColor=white)
-![GCP](https://img.shields.io/badge/GCP-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)
-![Vertex AI](https://img.shields.io/badge/Vertex_AI-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white)
-![Bedrock](https://img.shields.io/badge/Bedrock-FF9900?style=for-the-badge&logo=amazonwebservices&logoColor=white)
-![Lambda](https://img.shields.io/badge/Lambda-FF9900?style=for-the-badge&logo=awslambda&logoColor=white)
-<br/>
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
-<br/>
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![GraphQL](https://img.shields.io/badge/GraphQL-E10098?style=for-the-badge&logo=graphql&logoColor=white)
-![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
-![MLOps](https://img.shields.io/badge/MLOps_·_LLMOps-0EA5E9?style=for-the-badge)
-
-</details>
-
-<details open>
-<summary><b>🔐 &nbsp;Offensive Security & AI Red-Teaming</b></summary>
-<br/>
-
-![MITRE](https://img.shields.io/badge/MITRE_ATT%26CK-C7002E?style=for-the-badge)
-![CVSS](https://img.shields.io/badge/CVE_·_CVSS-B91C1C?style=for-the-badge)
-![PenTest](https://img.shields.io/badge/Penetration_Testing-1F2937?style=for-the-badge&logo=kalilinux&logoColor=white)
-![Red Team](https://img.shields.io/badge/Red_Teaming-991B1B?style=for-the-badge)
-<br/>
-![nmap](https://img.shields.io/badge/nmap-4682B4?style=for-the-badge)
-![Metasploit](https://img.shields.io/badge/Metasploit-2596CD?style=for-the-badge&logo=metasploit&logoColor=white)
-![sqlmap](https://img.shields.io/badge/sqlmap-DC2626?style=for-the-badge)
-![Zero Trust](https://img.shields.io/badge/Zero_Trust_·_TEE-0F172A?style=for-the-badge)
-
-</details>
+<summary><b>LLMs, agents & orchestration</b></summary>
 
 <br/>
-
-<!-- ═══════════════════════ CURRENT ═══════════════════════ -->
-### 🔭 &nbsp;What's on my desk
 
 ```yaml
-building:    agentic AI for a bank's digital division on Azure OpenAI
-owning:      evaluation strategy — metrics, test frameworks, quality gates
-researching: zero-trust runtime security for agent systems (TEE key custody)
-learning:    Azure AI Foundry · SOC automation · deeper MITRE ATT&CK
+models:        Azure OpenAI · Azure AI Foundry · Anthropic Claude · GPT-4 · Gemini · Llama
+orchestration: LangGraph · LangChain · CrewAI · AutoGen · Microsoft Agent Lightning
+patterns:      multi-agent systems · autonomous agents · tool & function calling
+               structured outputs (JSON Schema) · agent memory · context engineering
+               long-context optimization
+protocols:     MCP (Model Context Protocol) · A2A (Agent-to-Agent)
+optimization:  DSPy · prompt engineering · token & semantic caching · cost optimization
+automation:    n8n
+```
 
-thinking about:
-  - how you prove an agent is safe, not just that it answered well
-  - where agentic automation actually belongs in a security operations centre
+</details>
+
+<details open>
+<summary><b>Evaluation, observability & safety</b></summary>
+
+<br/>
+
+```yaml
+evaluation:    Ragas · DeepEval · Promptfoo · LangSmith · LLM-as-Judge
+               human feedback evaluation · RLHF · benchmarking
+observability: OpenTelemetry · Langfuse · Grafana · production tracing
+               Harness Engineering practices
+safety:        guardrails · responsible AI · policy-based validation
+               PII/PHI redaction (Microsoft Presidio · fine-tuned SLM)
+               regulatory compliance · AI governance
+```
+
+</details>
+
+<details open>
+<summary><b>Serving, fine-tuning & retrieval</b></summary>
+
+<br/>
+
+```yaml
+serving:       vLLM · Ollama · LiteLLM
+fine-tuning:   PEFT · LoRA · Qwen2.5-14B-Instruct · Hugging Face · PyTorch · TensorFlow
+retrieval:     RAG · semantic search · embedding pipelines · chunking strategies
+vector stores: pgvector · FAISS · Pinecone · ChromaDB
+graph:         Neo4j
+compute:       GPU / vCPU optimization
+```
+
+</details>
+
+<details open>
+<summary><b>Cloud, data & engineering</b></summary>
+
+<br/>
+
+```yaml
+azure:    Azure OpenAI · Azure AI Foundry · Azure AI Services
+aws:      Bedrock · SageMaker · Lambda · SQS · S3 · Nitro Enclaves
+gcp:      Vertex AI · Model Armor
+data:     PostgreSQL (pgvector) · MongoDB · Redis · Neo4j
+backend:  Python · FastAPI · REST · GraphQL · microservices
+platform: Docker · CI/CD · Git · MLOps · LLMOps
+```
+
+</details>
+
+<details open>
+<summary><b>Offensive security & AI red-teaming</b></summary>
+
+<br/>
+
+```yaml
+frameworks: MITRE ATT&CK · threat modeling · zero-trust architecture
+practice:   penetration testing · red teaming · vulnerability assessment
+            CVE identification · CVSS scoring
+tooling:    nmap · metasploit · sqlmap · sandboxed container execution
+research:   TEE key custody (Intel SGX · AWS Nitro Enclaves)
+            agentic attack surface: prompt injection · tool abuse
+            credential theft through agent chains · lateral movement
+```
+
+</details>
+
+---
+
+## Timeline
+
+```mermaid
+timeline
+    title From ML notebooks to production agent systems
+    2023 : B.Tech Computer Science
+         : Joined Tata Consultancy Services
+    2024 : LLM contract extraction and risk detection on GCP Vertex AI
+         : LangChain RAG pipelines for banking product search
+    2025 : NHTSA narrative classification at regulatory grade
+         : QA scenario generation on AWS with Claude
+         : Started CortexIQ - multi-agent pharmacy-safe orchestration
+    2026 : Presidio to fine-tuned SLM safety stack
+         : Agent Lightning RL from production traffic
+         : Moved to Kuala Lumpur - RHB Banking Group digital division
+         : Agentic penetration testing and AI red-teaming research
+```
+
+---
+
+## Learning now
+
+```yaml
+deep:      Azure AI Foundry - evaluation tooling and agent deployment surface
+expanding: SOC automation - where agentic workflows fit in security operations
+           MITRE ATT&CK beyond threat modeling into detection engineering
+reading:   agent security literature, prompt injection defenses that actually hold
+
+open questions I'm chewing on:
+  - how do you prove an agent is safe, not merely that it answered well?
+  - what belongs in an autonomous loop, and what needs a human in it?
   - the gap between a demo that works and a system a regulator accepts
 ```
 
-<br/>
+---
 
-<!-- ═══════════════════════ STATS ═══════════════════════ -->
-### 📊 &nbsp;Activity
+## Certifications
 
-<div align="center">
+| Credential | Issuer | Verify |
+|:--|:--|:--|
+| Applying AI Principles with Google Cloud | Google | [verify](https://www.skills.google/public_profiles/2bc5198c-4684-4aa5-9b0c-5ff8ca65e9e7/badges/8497888) |
+| Agentic AI with LangChain and LangGraph | IBM / Coursera | [verify](https://www.coursera.org/account/accomplishments/verify/2O71H4OD27TL) |
+| Agentic AI with LangGraph, CrewAI and AutoGen | IBM / Coursera | [verify](https://www.coursera.org/account/accomplishments/verify/A407SG3HSH6R) |
+| Advanced RAG with Vector Databases and Retrievers | IBM / Coursera | [verify](https://www.coursera.org/account/accomplishments/verify/S364X4BHADFM) |
 
-<img width="49%" src="https://github-readme-stats.vercel.app/api?username=RavindraKupatkar&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=22D3EE&icon_color=22D3EE&include_all_commits=true&count_private=true&rank_icon=github" />
-<img width="41%" src="https://github-readme-stats.vercel.app/api/top-langs/?username=RavindraKupatkar&layout=compact&theme=tokyonight&hide_border=true&bg_color=0D1117&title_color=22D3EE&langs_count=8" />
+**Education** — B.Tech, Computer Science and Engineering · Annasaheb Dange College of Engineering and Technology, Sangli · 2019–2023
 
-<br/><br/>
+---
 
-<img width="90%" src="https://streak-stats.demolab.com/?user=RavindraKupatkar&theme=tokyonight&hide_border=true&background=0D1117&ring=22D3EE&fire=22D3EE&currStreakLabel=22D3EE" />
+## Open to
 
-<br/><br/>
+> [!TIP]
+> **Open to Senior / Lead Agentic AI Engineer roles.**
+> Interested in teams building agent systems that have to survive real constraints —
+> regulation, adversaries, latency budgets, auditors. Malaysia, Singapore, Europe,
+> Australia and New Zealand, or remote.
 
-<img width="95%" src="https://github-readme-activity-graph.vercel.app/graph?username=RavindraKupatkar&theme=tokyo-night&hide_border=true&bg_color=0D1117&color=22D3EE&line=22D3EE&point=FFFFFF&area=true&radius=8" />
+Talk to me about agentic architectures, LLM evaluation, or AI security.
 
-<br/><br/>
-
-<img width="95%" src="https://github-profile-trophy.vercel.app/?username=RavindraKupatkar&theme=tokyonight&no-frame=true&no-bg=true&column=7&margin-w=6&margin-h=6" />
-
-<br/><br/>
-
-<!-- rendered by .github/workflows/snake.yml -->
-<img width="95%" src="https://raw.githubusercontent.com/RavindraKupatkar/RavindraKupatkar/output/snake-dark.svg" alt="contribution snake" />
-
-</div>
-
-<br/>
-
-<!-- ═══════════════════════ CERTS ═══════════════════════ -->
-### 🎓 &nbsp;Certifications
-
-<div align="center">
-
-<a href="https://www.skills.google/public_profiles/2bc5198c-4684-4aa5-9b0c-5ff8ca65e9e7/badges/8497888"><img src="https://img.shields.io/badge/Google_Cloud-Applying_AI_Principles-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white" /></a>
-<a href="https://www.coursera.org/account/accomplishments/verify/2O71H4OD27TL"><img src="https://img.shields.io/badge/IBM-LangChain_%26_LangGraph-052FAD?style=for-the-badge&logo=ibm&logoColor=white" /></a>
-<br/>
-<a href="https://www.coursera.org/account/accomplishments/verify/A407SG3HSH6R"><img src="https://img.shields.io/badge/IBM-LangGraph_CrewAI_AutoGen-052FAD?style=for-the-badge&logo=ibm&logoColor=white" /></a>
-<a href="https://www.coursera.org/account/accomplishments/verify/S364X4BHADFM"><img src="https://img.shields.io/badge/IBM-Advanced_RAG_%26_Vector_DBs-052FAD?style=for-the-badge&logo=ibm&logoColor=white" /></a>
-
-</div>
-
-<br/>
-
-<div align="center">
-
-### 💬 Talk to me about agentic architectures, LLM evaluation, or AI security
-
-<a href="https://www.linkedin.com/in/ravindragk/"><img src="https://img.shields.io/badge/Let's_connect-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" /></a>
-<a href="https://ravindra-portfolio-v1.vercel.app/"><img src="https://img.shields.io/badge/See_my_work-000000?style=for-the-badge&logo=vercel&logoColor=white" /></a>
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:2C5364,60:203A43,100:0F2027&height=120&section=footer" width="100%" />
-
-</div>
+[LinkedIn](https://www.linkedin.com/in/ravindragk/) · [Portfolio](https://ravindra-portfolio-v1.vercel.app/) · [Email](mailto:ravindra.kupatkar@gmail.com)
